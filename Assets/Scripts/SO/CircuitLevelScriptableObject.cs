@@ -23,11 +23,11 @@ public sealed class CircuitLevelScriptableObject : ScriptableObject
         return _id;
     }
 
-#if UNITY_EDITOR
     public void EditorOnlySetLevel(CircuitStaticLevel level)
     {
+#if UNITY_EDITOR
         _level = level;
         UnityEditor.EditorUtility.SetDirty(this);
-    }
 #endif
+    }
 }
