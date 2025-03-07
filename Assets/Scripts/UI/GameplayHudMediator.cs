@@ -42,6 +42,9 @@ namespace CircuitPuzzleProject.UI
         [Inject]
         private CircuitPuzzleStaticDataMonoBehaviour _staticData;
 
+        [Inject]
+        private CircuitPuzzleStartBehaviour _game;
+
         private bool _inputBlocked = false;
 
         private GameplayHudModel _viewModel;
@@ -69,7 +72,7 @@ namespace CircuitPuzzleProject.UI
 
             _tokenOnDestroy = new CancellationTokenSource();
 
-            BeginTimer();
+            BeginTimer().Forget();
         }
 
         protected override void Hide()
@@ -107,7 +110,7 @@ namespace CircuitPuzzleProject.UI
 
             _inputBlocked = false;
 
-            BeginTimer();
+            BeginTimer().Forget();
         }
 
         private async void View_OnCircuitItemClicked(int index)
@@ -154,24 +157,35 @@ namespace CircuitPuzzleProject.UI
                 model.RotationIndex = cell.RotationIndex;
                 model.Sprite = _staticData.GetItemSprite(cell.StaticId);
                 model.Item = _staticData.GetItem(cell.StaticId);
+                model.ItemType = cell.Type;
 
                 model.SetChanged();
             }
         }
 
-        private async void BeginTimer()
+        private async UniTask BeginTimer()
         {
-            _viewModel.RemainingTimeSeconds = _puzzleManager.LevelDurationSeconds + 1;
+            var seconds = _game.OverrideLevelDuration
+                ? _game.CustomLevelDurationSeconds
+                : _puzzleManager.LevelDurationSeconds;
+
+            _viewModel.RemainingTimeSeconds = seconds + 1;
 
             while (_viewModel.RemainingTimeSeconds > 0)
             {
-                if (_tokenOnDestroy.Token.IsCancellationRequested)
+                if (
+                    _tokenOnDestroy.Token.IsCancellationRequested
+                    || Application.exitCancellationToken.IsCancellationRequested
+                )
                 {
                     return;
                 }
 
                 _viewModel.RemainingTimeSeconds -= 1;
                 _viewModel.SetChanged();
+                // Dima: sometimes line above produces exception when user exits from playmode, idk why
+                // MissingReferenceException: The object of type 'GameObject' has been destroyed but you are still trying to access it.
+                // Your script should either check if it is null or you should not destroy the object.
 
                 await UniTask.Delay(TimeSpan.FromSeconds(1), ignoreTimeScale: true);
 

@@ -18,9 +18,16 @@ namespace CircuitPuzzleProject
 
         public CircuitLevelScriptableObject StarupLevel;
 
+        [SerializeField]
+        private bool _overrideLevelDuration;
+
+        public int CustomLevelDurationSeconds;
+
         public bool OverrideInitialState => Application.isEditor ? _overrideInitialState : false;
 
         public StateType InitialState => _initialState;
+
+        public bool OverrideLevelDuration => Application.isEditor ? _overrideLevelDuration : false;
 
         private void Awake()
         {

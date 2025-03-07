@@ -1,0 +1,132 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &917392599274677611
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4918591447439609072}
+  - component: {fileID: 5069482715675337654}
+  - component: {fileID: 8655225839384532980}
+  - component: {fileID: 3665410600552362107}
+  - component: {fileID: 8468565658940090730}
+  - component: {fileID: 8184098970097793223}
+  m_Layer: 0
+  m_Name: LevelParser
+  m_TagString: EditorOnly
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!4 &4918591447439609072
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 917392599274677611}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &5069482715675337654
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 917392599274677611}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 13e7b5a9b53261c42aa53e190acf9eb3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _outputLevel: {fileID: 11400000, guid: 316c750c6001a0440a4b93a2cce94755, type: 2}
+  _text: 'bulb(2);line(1);corner(1);
+
+    bulb(2);line(1);t-shape(1);
+
+    none(0);none(0);bulb(4);
+
+'
+--- !u!114 &8655225839384532980
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 917392599274677611}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 13e7b5a9b53261c42aa53e190acf9eb3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _outputLevel: {fileID: 11400000, guid: cd31677498ca54f40a7a8d1c78edfac6, type: 2}
+  _text: 'corner(1);line(1);corner(1,1);corner(1,3);line(1,1);t-shape(1,1);line(1,1);corner(1,2);
+
+    line(1);bulb(4,1);line(1);line(1,1);corner(1,1);corner(1);bulb(2,1);double-corner(1,1);
+
+    t-shape(1,3);double-corner(1);t-shape(1,3);corner(1,1);double-corner(1,1);corner(1,2);line(1);t-shape(1,1);
+
+    line(1);bulb(4,1);line(1);double-corner(1);t-shape(1,2);line(1,1);double-corner(1,1);corner(1,2);
+
+    corner(1,3);line(1,1);t-shape(1,3);corner(1,3);bulb(4);line(1);t-shape(1,1);corner(1,2);'
+--- !u!114 &3665410600552362107
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 917392599274677611}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 13e7b5a9b53261c42aa53e190acf9eb3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _outputLevel: {fileID: 11400000, guid: 90a3d3802c23fc245b3d207044107a22, type: 2}
+  _text: 'bulb(4);line(1);bulb(2);
+
+    none(0);line(1,1);none(0);'
+--- !u!114 &8468565658940090730
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 917392599274677611}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 13e7b5a9b53261c42aa53e190acf9eb3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _outputLevel: {fileID: 11400000, guid: 5fc31046706f4d643b9a67ed646cc9fe, type: 2}
+  _text: 'corner(1);line(1);bulb(2);corner(1);
+
+    line(1);none(0);line(1);line(1,1);
+
+    t-shape(1);line(1);double-corner(1);corner(1,2);
+
+    bulb(2);none(0);bulb(4,1);none(0);'
+--- !u!114 &8184098970097793223
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 917392599274677611}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 13e7b5a9b53261c42aa53e190acf9eb3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _outputLevel: {fileID: 11400000, guid: dff521a80fa209346a5177a7317d60b3, type: 2}
+  _text: 'bulb(2);line(1);bulb(4);
+
+    bulb(2);line(1);bulb(4);'

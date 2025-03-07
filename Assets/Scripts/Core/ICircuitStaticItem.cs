@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 
 namespace CircuitPuzzleProject.Core
 {
@@ -24,6 +25,8 @@ namespace CircuitPuzzleProject.Core
         public int RotationIndex;
         public string StaticId;
         public CircuitItemType Type;
+
+        public List<CircuitConnection> AllowedConnections = new();
 
         public void RotateOnce()
         {

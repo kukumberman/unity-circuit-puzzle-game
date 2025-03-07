@@ -1,4 +1,5 @@
 ﻿using System;
+using CircuitPuzzleProject.Core;
 using Core;
 using DG.Tweening;
 using UnityEngine;
@@ -12,6 +13,7 @@ namespace CircuitPuzzleProject.UI
         public Sprite Sprite;
         public int RotationIndex;
         public bool IsConnected;
+        public CircuitItemType ItemType;
 
         // Dima: used for debug only
         public CircuitItemScriptableObject Item;
@@ -28,6 +30,9 @@ namespace CircuitPuzzleProject.UI
 
         [SerializeField]
         private Image _img;
+
+        [SerializeField]
+        private GameObject _iconContainer;
 
         [Header("Props")]
         [SerializeField]
@@ -59,6 +64,7 @@ namespace CircuitPuzzleProject.UI
             }
         }
 
+#if UNITY_EDITOR
         private void OnDrawGizmos()
         {
             if (Application.isPlaying && Model.Item != null)
@@ -66,6 +72,7 @@ namespace CircuitPuzzleProject.UI
                 DrawDebug();
             }
         }
+#endif
 
         protected override void OnApplyModel(CircuitItemModel model)
         {
@@ -74,9 +81,15 @@ namespace CircuitPuzzleProject.UI
                 return;
             }
 
+            UpdateIcon();
+
+            var hidden = Model.ItemType == CircuitItemType.None;
+
+            _btn.enabled = !hidden;
+
             _img.sprite = model.Sprite;
 
-            _img.gameObject.SetActive(model.Sprite != null);
+            _img.gameObject.SetActive(!hidden);
 
             Rotate(false);
         }
@@ -86,6 +99,20 @@ namespace CircuitPuzzleProject.UI
             Rotate(true);
 
             _img.color = model.IsConnected ? _colorRed : _colorGreen;
+        }
+
+        private void UpdateIcon()
+        {
+            var typeAsString = Model.ItemType.ToString();
+
+            for (int i = 0; i < _iconContainer.transform.childCount; i++)
+            {
+                var child = _iconContainer.transform.GetChild(i);
+
+                var active = child.name == typeAsString;
+
+                child.gameObject.SetActive(active);
+            }
         }
 
         private void ButtonClickHandler()
@@ -100,8 +127,9 @@ namespace CircuitPuzzleProject.UI
                 return;
             }
 
+#if UNITY_EDITOR
             CreateDebugString();
-
+#endif
             _lastRotationIndex = Model.RotationIndex;
 
             var angle = Model.RotationIndex * 90f * -1f;
@@ -129,7 +157,7 @@ namespace CircuitPuzzleProject.UI
 
             var sb = new System.Text.StringBuilder();
 
-            sb.AppendLine(Model.Index.ToString());
+            sb.AppendLine(string.Format("{0} ({1})", Model.Index, Model.RotationIndex));
 
             foreach (var item in connections)
             {

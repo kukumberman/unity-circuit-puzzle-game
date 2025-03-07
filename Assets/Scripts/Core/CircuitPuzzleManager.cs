@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -21,6 +20,9 @@ namespace CircuitPuzzleProject.Core
         private int _connectedBulbsCount = 0;
 
         private Dictionary<string, ICircuitStaticItem> _staticItemsMap;
+
+        private readonly Queue<CircuitDynamicCell> _queue = new();
+        private readonly HashSet<int> _visitedCells = new();
 
         public IReadOnlyList<CircuitDynamicCell> Cells => _cells;
 
@@ -89,7 +91,7 @@ namespace CircuitPuzzleProject.Core
 
         public bool IsCompleted()
         {
-            return _connectedBulbsCount == _bulbCells.Length;
+            return IsCompleted_V1();
         }
 
         private void Sync()
@@ -101,11 +103,33 @@ namespace CircuitPuzzleProject.Core
         {
             ResetConnectedState();
 
-            //Method1();
-            Method2();
+            Method_V1();
         }
 
-        private void Method1()
+        private bool IsCompleted_V1()
+        {
+            for (int i = 0; i < _bulbCells.Length; i++)
+            {
+                if (!_bulbCells[i].IsConnected)
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        private bool IsCompleted_V2()
+        {
+            // Dima
+            // requirement and current behaviour description - each bulb (default and power source) should be connected to the same network
+            // however
+            // - imagine two parallel horizontal lines (A-B, C-D)
+            // - they are not connected to each other and such level would not be considered as completed
+            return _connectedBulbsCount == (_bulbCells.Length * _bulbPowerCells.Length);
+        }
+
+        private void Method_V1()
         {
             for (int i = 0; i < _bulbPowerCells.Length; i++)
             {
@@ -113,7 +137,7 @@ namespace CircuitPuzzleProject.Core
             }
         }
 
-        private void Method2()
+        private void Method_V2()
         {
             var path = new List<CircuitDynamicCell>();
 
@@ -150,6 +174,11 @@ namespace CircuitPuzzleProject.Core
             }
         }
 
+        private bool IsCellVisited(CircuitDynamicCell cell)
+        {
+            return _visitedCells.Contains(cell.Index);
+        }
+
         private bool TraversePath(
             CircuitDynamicCell start,
             CircuitDynamicCell finish,
@@ -161,15 +190,21 @@ namespace CircuitPuzzleProject.Core
                 throw new ArgumentException();
             }
 
+            for (int i = 0; i < _cells.Length; i++)
+            {
+                _cells[i].AllowedConnections.Clear();
+            }
+
+            start.AllowedConnections.AddRange(GetConnections(start));
+
             path.Add(start);
 
-            var queue = new Queue<CircuitDynamicCell>();
-
-            queue.Enqueue(start);
-
+            _queue.Clear();
             _visitedCells.Clear();
 
-            while (queue.TryDequeue(out var candidate))
+            _queue.Enqueue(start);
+
+            while (_queue.TryDequeue(out var candidate))
             {
                 if (candidate == finish)
                 {
@@ -180,7 +215,7 @@ namespace CircuitPuzzleProject.Core
 
                 _visitedCells.Add(candidate.Index);
 
-                var connections = GetConnections(candidate);
+                var connections = candidate.AllowedConnections;
 
                 for (int i = 0; i < connections.Count; i++)
                 {
@@ -188,7 +223,7 @@ namespace CircuitPuzzleProject.Core
 
                     if (FindCellByConnection(candidate, connection, out var nextCell))
                     {
-                        queue.Enqueue(nextCell);
+                        _queue.Enqueue(nextCell);
                         _visitedCells.Add(nextCell.Index);
 
                         path.Add(nextCell);
@@ -199,28 +234,27 @@ namespace CircuitPuzzleProject.Core
             return false;
         }
 
-        private HashSet<int> _visitedCells = new HashSet<int>();
-
-        private bool IsCellVisited(CircuitDynamicCell cell)
-        {
-            return _visitedCells.Contains(cell.Index);
-        }
-
         private void TraversePowerBulb(CircuitDynamicCell cell)
         {
+            for (int i = 0; i < _cells.Length; i++)
+            {
+                _cells[i].AllowedConnections.Clear();
+            }
+
+            cell.AllowedConnections.AddRange(GetConnections(cell));
+
             cell.IsConnected = true;
 
-            var queue = new Queue<CircuitDynamicCell>();
-
-            queue.Enqueue(cell);
-
+            _queue.Clear();
             _visitedCells.Clear();
 
-            while (queue.TryDequeue(out var candidate))
+            _queue.Enqueue(cell);
+
+            while (_queue.TryDequeue(out var candidate))
             {
                 _visitedCells.Add(candidate.Index);
 
-                var connections = GetConnections(candidate);
+                var connections = candidate.AllowedConnections;
 
                 for (int i = 0; i < connections.Count; i++)
                 {
@@ -228,7 +262,7 @@ namespace CircuitPuzzleProject.Core
 
                     if (FindCellByConnection(candidate, connection, out var nextCell))
                     {
-                        queue.Enqueue(nextCell);
+                        _queue.Enqueue(nextCell);
                         _visitedCells.Add(nextCell.Index);
 
                         nextCell.IsConnected = true;
@@ -247,11 +281,10 @@ namespace CircuitPuzzleProject.Core
 
             if (connection.Start != Vector2Int.zero)
             {
-                if (
-                    FindCellAtDirection(currentCell, connection.Start, out nextCell)
-                    && !IsCellVisited(nextCell)
-                )
+                if (FindCellAtDirection(currentCell, connection.Start, out nextCell))
                 {
+                    PopulateAllowedDirections(nextCell, connection.Start);
+
                     //Debug.LogWarningFormat(
                     //    "{0} + (START) {1} = {2}",
                     //    currentCell.Index,
@@ -265,11 +298,10 @@ namespace CircuitPuzzleProject.Core
 
             if (connection.End != Vector2Int.zero)
             {
-                if (
-                    FindCellAtDirection(currentCell, connection.End, out nextCell)
-                    && !IsCellVisited(nextCell)
-                )
+                if (FindCellAtDirection(currentCell, connection.End, out nextCell))
                 {
+                    PopulateAllowedDirections(nextCell, connection.End);
+
                     //Debug.LogWarningFormat(
                     //    "{0} + (END) {1} = {2}",
                     //    currentCell.Index,
@@ -310,26 +342,67 @@ namespace CircuitPuzzleProject.Core
                 return false;
             }
 
+            if (IsCellVisited(neighborCell))
+            {
+                return false;
+            }
+
+            if (IsValidNeighbor(neighborCell, direction))
+            {
+                nextCell = neighborCell;
+                return true;
+            }
+
+            return false;
+        }
+
+        private bool IsValidNeighbor(CircuitDynamicCell neighborCell, Vector2Int direction)
+        {
+            var connections = GetConnections(neighborCell);
+
+            var dirH = new Vector2Int(direction.x * -1, direction.y);
+            var dirV = new Vector2Int(direction.x, direction.y * -1);
+
+            for (int i = 0; i < connections.Count; i++)
+            {
+                var link = connections[i];
+
+                var xx = (link.End == dirH) && direction.x != 0;
+
+                var yy = (link.End == dirV) && direction.y != 0;
+
+                if (xx || yy)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private void PopulateAllowedDirections(
+            CircuitDynamicCell neighborCell,
+            Vector2Int direction
+        )
+        {
+            if (direction == Vector2Int.zero)
+            {
+                return;
+            }
+
+            var oppositeDirection = new Vector2Int(direction.x * -1, direction.y * -1);
+
             var connections = GetConnections(neighborCell);
 
             for (int i = 0; i < connections.Count; i++)
             {
                 var link = connections[i];
 
-                var xx =
-                    link.End == new Vector2Int(direction.x * -1, direction.y) && direction.x != 0;
-
-                var yy =
-                    link.End == new Vector2Int(direction.x, direction.y * -1) && direction.y != 0;
-
-                if (xx || yy)
+                if (link.Start == oppositeDirection)
                 {
-                    nextCell = neighborCell;
-                    return true;
+                    neighborCell.AllowedConnections.Add(link);
                 }
             }
-
-            return false;
         }
 
         private bool CellIsEmpty(CircuitDynamicCell cell)
